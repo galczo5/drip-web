@@ -3,17 +3,24 @@ import type { Recipe } from "@/lib/types"
 import { useBrewTimer } from "@/hooks/use-brew-timer"
 import { useWakeLock } from "@/hooks/use-wake-lock"
 import { formatTime } from "@/lib/format"
+import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress"
 import { StepTimeline } from "@/components/step-timeline"
-import { Pause, Play, RotateCcw, Volume2, VolumeX } from "lucide-react"
+import { Pause, Play, RotateCcw, Volume2, VolumeX, X } from "lucide-react"
 
 interface BrewTimerProps {
   recipe: Recipe
+  fullscreen: boolean
+  onSessionChange?: (active: boolean) => void
 }
 
-export function BrewTimer({ recipe }: BrewTimerProps) {
+export function BrewTimer({
+  recipe,
+  fullscreen,
+  onSessionChange,
+}: BrewTimerProps) {
   const {
     elapsed,
     running,
@@ -72,24 +79,43 @@ export function BrewTimer({ recipe }: BrewTimerProps) {
   }, [currentStepIndex, running, soundOn, playBeep])
 
   return (
-    <Card>
+    <Card className={cn(fullscreen && "fixed inset-0 z-50 rounded-none ring-0")}>
       <CardHeader>
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
             <CardTitle>Brew</CardTitle>
             <p className="text-sm text-muted-foreground">{recipe.name}</p>
           </div>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={soundOn ? "Turn sound off" : "Turn sound on"}
-            onClick={() => setSoundOn((value) => !value)}
-          >
-            {soundOn ? <Volume2 /> : <VolumeX />}
-          </Button>
+          <div className="flex items-center gap-1">
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={soundOn ? "Turn sound off" : "Turn sound on"}
+              onClick={() => setSoundOn((value) => !value)}
+            >
+              {soundOn ? <Volume2 /> : <VolumeX />}
+            </Button>
+            {fullscreen ? (
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Exit fullscreen"
+                onClick={() => {
+                  reset()
+                  onSessionChange?.(false)
+                }}
+              >
+                <X />
+              </Button>
+            ) : null}
+          </div>
         </div>
       </CardHeader>
-      <CardContent className="space-y-5">
+      <CardContent
+        className={
+          fullscreen ? "flex min-h-0 flex-1 flex-col gap-5" : "space-y-5"
+        }
+      >
         <div className="text-center">
           <div className="font-mono text-6xl font-semibold tabular-nums tracking-tight">
             {formatTime(elapsed)}
@@ -154,6 +180,7 @@ export function BrewTimer({ recipe }: BrewTimerProps) {
                   } else {
                     getAudioContext()
                     start()
+                    onSessionChange?.(true)
                   }
                 }}
               >
@@ -168,11 +195,14 @@ export function BrewTimer({ recipe }: BrewTimerProps) {
           )}
         </div>
 
-        <StepTimeline
-          steps={recipe.steps}
-          currentStepIndex={currentStepIndex}
-          finished={finished}
-        />
+        <div className={cn(fullscreen && "min-h-0 flex-1 overflow-y-auto")}>
+          <StepTimeline
+            steps={recipe.steps}
+            currentStepIndex={currentStepIndex}
+            finished={finished}
+            autoScroll={fullscreen}
+          />
+        </div>
       </CardContent>
     </Card>
   )

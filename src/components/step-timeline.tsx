@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react"
 import type { PourStep } from "@/lib/types"
 import { Badge } from "@/components/ui/badge"
 import { formatTime } from "@/lib/format"
@@ -8,15 +9,28 @@ interface StepTimelineProps {
   steps: PourStep[]
   currentStepIndex: number
   finished: boolean
+  autoScroll?: boolean
 }
 
 export function StepTimeline({
   steps,
   currentStepIndex,
   finished,
+  autoScroll = false,
 }: StepTimelineProps) {
+  const listRef = useRef<HTMLOListElement>(null)
+
+  // Keep the active step in view as the brew progresses.
+  useEffect(() => {
+    if (!autoScroll || currentStepIndex < 0) return
+    const item = listRef.current?.children[currentStepIndex] as
+      | HTMLElement
+      | undefined
+    item?.scrollIntoView({ block: "nearest", behavior: "smooth" })
+  }, [autoScroll, currentStepIndex])
+
   return (
-    <ol className="space-y-1">
+    <ol ref={listRef} className="space-y-1">
       {steps.map((step, index) => {
         const isActive = !finished && index === currentStepIndex
         const isDone = finished || index < currentStepIndex

@@ -1,32 +1,36 @@
-# React + TypeScript + Vite
+# Drip — Hario V60 Recipes
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A simple, frontend-only web app with the most popular [Hario V60](https://global.hario.com/) pour-over coffee recipes and an interactive brew timer.
 
-Currently, two official plugins are available:
+🌐 **Live app:** [https://galczo5.github.io/drip-web/](https://galczo5.github.io/drip-web/)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+> ⚡ **Vibecoded** — this project was written with an AI coding assistant (vibe coding), from the recipe research through to the UI.
 
-## React Compiler
+## Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **4 popular V60 recipes** — James Hoffmann's "Ultimate V60 Technique", Tetsu Kasuya's "4:6 Method", Scott Rao's method, and Hario's starter recipe — each with coffee/water ratio, grind, temperature, and step-by-step pour timings (wait time + pour duration).
+- **Interactive brew timer** — a count-up timer that prompts you when to pour (visual + beep), with start / pause / reset.
+- **Fullscreen brew mode** — starting the timer expands the timer and step list to the full screen, and the step list auto-scrolls to keep the current action in view.
+- **Screen wake lock** — keeps your phone screen on while brewing (where supported).
+- **Recipe data** gathered from web sources (Hario's own pages, James Hoffmann, Tetsu Kasuya, Scott Rao).
 
-## Expanding the Oxlint configuration
+## Tech stack
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+- [Vite](https://vite.dev/) + [React](https://react.dev/) + [TypeScript](https://www.typescriptlang.org/)
+- [Tailwind CSS](https://tailwindcss.com/) v4
+- [shadcn/ui](https://ui.shadcn.com/) (default styling, Base UI)
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+## Development
+
+```bash
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Build & deploy
+
+```bash
+npm run build   # outputs to dist/
+```
+
+The app is deployed to GitHub Pages by a GitHub Actions workflow (`.github/workflows/deploy.yml`) on every push to `main`. The Vite `base` is set to the repository name in CI so assets resolve correctly under `https://galczo5.github.io/drip-web/`.
